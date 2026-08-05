@@ -14,12 +14,37 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
+const SEED_DATA = [
+  {
+    id: 1,
+    title: "라이브 공연",
+    description: "국내외 아티스트가 함께하는 화려한 라이브 무대를 만나보세요.",
+    date: "8월 15일",
+    image: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=600",
+  },
+  {
+    id: 2,
+    title: "푸드 마켓",
+    description: "다양한 길거리 음식과 수제 맥주로 입맛을 즐겁게 채워보세요.",
+    date: "8월 15-17일",
+    image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600",
+  },
+  {
+    id: 3,
+    title: "체험 부스",
+    description: "가족과 함께 즐길 수 있는 다양한 체험 프로그램이 준비되어 있습니다.",
+    date: "8월 16일",
+    image: "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?w=600",
+  },
+];
+
 async function readData() {
   try {
     const raw = await fs.readFile(DATA_FILE, "utf-8");
     return JSON.parse(raw);
   } catch {
-    return [];
+    await writeData(SEED_DATA);
+    return SEED_DATA;
   }
 }
 
