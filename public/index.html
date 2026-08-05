@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 여름 축제</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Malgun Gothic', sans-serif;
+        }
+
+        body {
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: #fff;
+            padding: 20px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: background 0.3s;
+        }
+
+        nav a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 100px 20px 80px;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+                        url('https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=1600') center/cover;
+            color: #fff;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.5);
+        }
+
+        .cards {
+            max-width: 1100px;
+            margin: 60px auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .card-body h3 {
+            color: #ee5a52;
+            margin-bottom: 12px;
+            font-size: 1.4rem;
+        }
+
+        .card-body p {
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        .card-body .date {
+            display: inline-block;
+            background: #fff3f3;
+            color: #ee5a52;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #999;
+            font-size: 1.2rem;
+        }
+
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #ee5a52;
+            font-size: 1.1rem;
+        }
+
+        footer {
+            background: #2c3e50;
+            color: #ecf0f1;
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 60px;
+        }
+
+        footer h4 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+        }
+
+        footer p {
+            margin: 6px 0;
+            opacity: 0.8;
+        }
+
+        footer .copyright {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            nav ul {
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <li><a href="#">홈</a></li>
+                <li><a href="#">프로그램</a></li>
+                <li><a href="#">라인업</a></li>
+                <li><a href="#">티켓</a></li>
+                <li><a href="#">오시는 길</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>2026 여름 축제</h1>
+        <p>음악과 열정이 만나는 특별한 여름, 함께해요!</p>
+    </section>
+
+    <section class="cards" id="cards-container">
+        <div class="loading">불러오는 중...</div>
+    </section>
+
+    <footer>
+        <h4>2026 여름 축제</h4>
+        <p>주최: 축제위원회 | 문의: 02-1234-5678</p>
+        <p>이메일: festival@example.com</p>
+        <p class="copyright">&copy; 2026 여름 축제. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const API_URL = window.location.origin + '/api/programs';
+
+        async function loadPrograms() {
+            const container = document.getElementById('cards-container');
+            try {
+                const res = await fetch(API_URL);
+                if (!res.ok) throw new Error('API error');
+                const programs = await res.json();
+
+                if (!programs.length) {
+                    container.innerHTML = '<div class="loading">등록된 프로그램이 없습니다.</div>';
+                    return;
+                }
+
+                container.innerHTML = programs.map(p => `
+                    <div class="card">
+                        ${p.image ? `<img src="${p.image}" alt="${p.title}">` : ''}
+                        <div class="card-body">
+                            <h3>${p.title}</h3>
+                            <p>${p.description}</p>
+                            ${p.date ? `<span class="date">${p.date}</span>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = '<div class="error">프로그램을 불러오지 못했습니다.</div>';
+            }
+        }
+
+        loadPrograms();
+    </script>
+</body>
+</html>
